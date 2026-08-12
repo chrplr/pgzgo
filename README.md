@@ -244,4 +244,11 @@ their repositories for the GitHub Pages setup.
 
 ## License
 
-GNU GPL v3
+Copyright (C) 2026 Christophe Pallier.
+
+Licensed under the [Apache License, Version 2.0](LICENSE)
+(`SPDX-License-Identifier: Apache-2.0`).
+
+Earlier releases of pgzgo (up to and including `v0.4.1`) were distributed under
+the GNU GPL v3; those releases keep their original terms. Apache-2.0 applies from
+`v0.5.0` onwards.

@@ -1,3 +1,7 @@
+// Copyright (C) 2026 Christophe Pallier
+//
+// SPDX-License-Identifier: Apache-2.0
+
 // Package pgzgo is a small, Pygame-Zero-style harness on top of go-sdl3. It
 // removes the boilerplate that every game port repeats: SDL/library
 // init-and-teardown, a fixed-step game loop with an FPS cap, window/renderer
