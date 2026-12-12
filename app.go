@@ -58,7 +58,7 @@ type Config struct {
 
 	// QuitOnEscape ends the loop when Escape is pressed (default true). Set to
 	// false for games that use Escape in-game. Ignored in the browser, where
-	// Escape never quits (see escapeCanQuit in platform_js.go).
+	// Escape never quits (see quitInputsCanQuit in platform_js.go).
 	QuitOnEscape *bool
 
 	// NearestScaling loads textures with nearest-neighbour scaling instead of
@@ -92,7 +92,7 @@ type App struct {
 func New(cfg Config) (*App, error) {
 	a := &App{
 		fps:       cfg.FPS,
-		quitOnEsc: escapeCanQuit() && (cfg.QuitOnEscape == nil || *cfg.QuitOnEscape),
+		quitOnEsc: quitInputsCanQuit() && (cfg.QuitOnEscape == nil || *cfg.QuitOnEscape),
 	}
 	if a.fps <= 0 {
 		a.fps = 60
@@ -190,7 +190,7 @@ func (a *App) Loop(update, draw func(*App)) {
 
 		a.Keyboard.refresh()
 		a.Gamepad.refresh()
-		if a.Gamepad.StartPressed() || a.quit {
+		if (quitInputsCanQuit() && a.Gamepad.StartPressed()) || a.quit {
 			return sdl.EndLoop
 		}
 

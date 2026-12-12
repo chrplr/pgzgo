@@ -11,7 +11,8 @@ native path must stay behaviourally unchanged; browser differences live behind
 build tags in paired files:
 
 - `platform_notjs.go` / `platform_js.go` — `audioSupported()`, `gamepadSupported()`,
-  `frameSleep()`. On js: gamepad off, `frameSleep` is a no-op (rAF paces the loop;
+  `quitInputsCanQuit()`, `frameSleep()`. On js: gamepad **on** (since v0.6.2), Escape
+  and Start don't quit, `frameSleep` is a no-op (rAF paces the loop;
   `SDL_Delay` would freeze the single browser thread), audio **on** (since v0.3.0).
 - `screen_notjs.go` / `screen_js.go` — `decodeTexture()`. Native decodes via
   SDL_image; js decodes with Go's own `image/png` and uploads pixels (SDL_image's
@@ -54,5 +55,7 @@ silent until then.
   the go-sdl3-wasm fork from `v0.1.5` on, which is based on the same upstream.
 - `v0.6.1` — Escape no longer quits in the browser (it exited the Go program
   and left a dead canvas); native is unchanged.
+- `v0.6.2` — gamepads in the browser (SDL's Emscripten joystick driver, HTML5
+  Gamepad API); Start no longer quits there either.
 
 See [[TODO.md]] for the outstanding fork-upstreaming item.

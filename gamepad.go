@@ -12,7 +12,7 @@ import "github.com/Zyko0/go-sdl3/sdl"
 // snapshotted each frame so both "held" and "just pressed" (edge) queries work.
 //
 // The harness reads the South/East face buttons (Xbox A/B), the d-pad, the left
-// analogue stick, and Start (which App.Loop treats as quit).
+// analogue stick, and Start (which App.Loop treats as quit, except in the browser).
 type Gamepad struct {
 	pad  *sdl.Gamepad
 	id   sdl.JoystickID
@@ -37,8 +37,8 @@ func newGamepad() *Gamepad {
 		prev: map[sdl.GamepadButton]bool{},
 	}
 	if !gamepadSupported() {
-		// The SDL gamepad subsystem isn't wired up for js/wasm yet; leave the pad
-		// nil so every query returns neutral and the game uses the keyboard.
+		// Leave the pad nil so every query returns neutral and the game uses
+		// the keyboard.
 		return g
 	}
 	if err := sdl.InitSubSystem(sdl.INIT_GAMEPAD); err != nil {
@@ -126,7 +126,8 @@ func (g *Gamepad) Button1() bool        { return g.held(sdl.GAMEPAD_BUTTON_EAST)
 func (g *Gamepad) Button0Pressed() bool { return g.pressed(sdl.GAMEPAD_BUTTON_SOUTH) }
 func (g *Gamepad) Button1Pressed() bool { return g.pressed(sdl.GAMEPAD_BUTTON_EAST) }
 
-// StartPressed reports the rising edge of the Start button (App.Loop quits on it).
+// StartPressed reports the rising edge of the Start button (App.Loop quits on
+// it, except in the browser).
 func (g *Gamepad) StartPressed() bool { return g.pressed(sdl.GAMEPAD_BUTTON_START) }
 
 // Left analogue stick axes, each normalised to roughly [-1, 1].

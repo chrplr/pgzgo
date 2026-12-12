@@ -14,8 +14,9 @@ func audioSupported() bool { return true }
 // gamepadSupported reports whether the SDL gamepad subsystem is available.
 func gamepadSupported() bool { return true }
 
-// escapeCanQuit reports whether Escape may end the loop (see Config.QuitOnEscape).
-func escapeCanQuit() bool { return true }
+// quitInputsCanQuit reports whether Escape (see Config.QuitOnEscape) and the
+// gamepad Start button may end the loop.
+func quitInputsCanQuit() bool { return true }
 
 // frameSleep caps the frame rate by sleeping the given number of milliseconds.
 // On native builds this is SDL_Delay; the browser build paces frames via

@@ -13,15 +13,18 @@ package pgzgo
 // (the keypress that starts the game), so title music is silent until then.
 func audioSupported() bool { return true }
 
-// gamepadSupported is false in the browser: the SDL gamepad subsystem is not yet
-// wired up for js/wasm. Games fall back to keyboard input.
-func gamepadSupported() bool { return false }
+// gamepadSupported is true in the browser: SDL's Emscripten joystick driver
+// reads the HTML5 Gamepad API, and go-sdl3-wasm binds every gamepad call
+// pgzgo makes. Browsers only expose a controller to the page after one of its
+// buttons is pressed; SDL then reports it as hot-plugged (EVENT_GAMEPAD_ADDED).
+func gamepadSupported() bool { return true }
 
-// escapeCanQuit is false in the browser: ending the loop there exits the Go
-// program and leaves a dead canvas, and a web page has nothing to quit to (the
-// player closes the tab). So Escape never quits on js, whatever
-// Config.QuitOnEscape says, and games still see it as an ordinary key.
-func escapeCanQuit() bool { return false }
+// quitInputsCanQuit is false in the browser, for Escape and the gamepad Start
+// button: ending the loop there exits the Go program and leaves a dead canvas,
+// and a web page has nothing to quit to (the player closes the tab). So on js
+// neither quits, whatever Config.QuitOnEscape says, and games still see both as
+// ordinary inputs.
+func quitInputsCanQuit() bool { return false }
 
 // frameSleep is a no-op in the browser. Emscripten drives the loop with
 // requestAnimationFrame (see sdl.RunLoop), which already paces frames to the

@@ -138,8 +138,8 @@ a.Loop(update, draw)
 Each iteration `Loop` polls events, refreshes the keyboard and gamepad snapshots,
 clears the screen, then calls `update(app)` and `draw(app)`. It quits on the window
 close button, the gamepad **Start** button, `App.Quit()`, and (by default) the
-**Escape** key. In the browser Escape never quits: ending the loop there would
-leave a dead canvas, and the player closes the tab instead.
+**Escape** key. In the browser neither Escape nor Start quits: ending the loop there
+would leave a dead canvas, and the player closes the tab instead.
 
 The game logic runs on a **fixed timestep**, decoupled from how often the loop
 iterates: a time accumulator advances `update` at a constant rate (the `FPS` step) and
@@ -234,7 +234,8 @@ Graphics, keyboard and **audio** all work in the browser — SDL3_mixer plays th
 the Emscripten Web Audio backend (the same `Audio.Play` / `PlayMusic` API). Because of
 the browser autoplay policy the audio context starts suspended and resumes on the first
 user gesture (typically the keypress that starts the game), so title music is silent
-until then. Gamepad input is not wired up for wasm yet.
+until then. Gamepads work too, through the browser's Gamepad API; the browser only
+reveals a controller to the page once one of its buttons has been pressed.
 
 Because the browser paces the loop with `requestAnimationFrame` at the monitor's
 refresh rate, the fixed-timestep loop (see [Lifecycle](#lifecycle-new--loop--close), `v0.4.0`) is
