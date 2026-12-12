@@ -138,7 +138,8 @@ a.Loop(update, draw)
 Each iteration `Loop` polls events, refreshes the keyboard and gamepad snapshots,
 clears the screen, then calls `update(app)` and `draw(app)`. It quits on the window
 close button, the gamepad **Start** button, `App.Quit()`, and (by default) the
-**Escape** key.
+**Escape** key. In the browser Escape never quits: ending the loop there would
+leave a dead canvas, and the player closes the tab instead.
 
 The game logic runs on a **fixed timestep**, decoupled from how often the loop
 iterates: a time accumulator advances `update` at a constant rate (the `FPS` step) and
@@ -157,7 +158,7 @@ timestep keeps them at the right speed on any refresh rate.
 | `FPS`            | Frame-rate cap. `0` means 60.                                        |
 | `Images`         | `fs.FS` with an `images/` dir of PNGs. May be nil.                  |
 | `Audio`          | `fs.FS` with `sounds/` and optional `music/`. May be nil (see below).|
-| `QuitOnEscape`   | `*bool`; Escape quits the loop unless set to `false` (games that use Escape in-game). |
+| `QuitOnEscape`   | `*bool`; Escape quits the loop unless set to `false` (games that use Escape in-game). Ignored in the browser, where Escape never quits. |
 | `NearestScaling` | Load textures with nearest-neighbour scaling (crisp pixel art).     |
 
 ## The App and its sub-systems

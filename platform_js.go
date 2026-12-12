@@ -17,6 +17,12 @@ func audioSupported() bool { return true }
 // wired up for js/wasm. Games fall back to keyboard input.
 func gamepadSupported() bool { return false }
 
+// escapeCanQuit is false in the browser: ending the loop there exits the Go
+// program and leaves a dead canvas, and a web page has nothing to quit to (the
+// player closes the tab). So Escape never quits on js, whatever
+// Config.QuitOnEscape says, and games still see it as an ordinary key.
+func escapeCanQuit() bool { return false }
+
 // frameSleep is a no-op in the browser. Emscripten drives the loop with
 // requestAnimationFrame (see sdl.RunLoop), which already paces frames to the
 // display; calling SDL_Delay here would block the single browser thread.

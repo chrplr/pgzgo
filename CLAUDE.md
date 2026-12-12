@@ -52,5 +52,7 @@ silent until then.
   `pgzgo` version.
 - `v0.6.0` — go-sdl3 `v0.1.4` (upstream; needs Go 1.26.5). Browser builds use
   the go-sdl3-wasm fork from `v0.1.5` on, which is based on the same upstream.
+- `v0.6.1` — Escape no longer quits in the browser (it exited the Go program
+  and left a dead canvas); native is unchanged.
 
 See [[TODO.md]] for the outstanding fork-upstreaming item.
