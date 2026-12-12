@@ -50,5 +50,7 @@ silent until then.
   too fast on high-refresh (120/144 Hz) displays where rAF outpaces 60 FPS. The
   native rate is unchanged. Tag a new version after changes; games pin an exact
   `pgzgo` version.
+- `v0.6.0` — go-sdl3 `v0.1.4` (upstream; needs Go 1.26.5). Browser builds use
+  the go-sdl3-wasm fork from `v0.1.5` on, which is based on the same upstream.
 
 See [[TODO.md]] for the outstanding fork-upstreaming item.

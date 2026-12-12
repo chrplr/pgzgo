@@ -22,8 +22,8 @@ times. Every game now runs on it.
 
 ## Requirements
 
-- Go 1.26+ (as declared in `go.mod`; lower it there if you need to support older toolchains)
-- [github.com/Zyko0/go-sdl3](https://github.com/Zyko0/go-sdl3) `v0.1.1` (pulled in
+- Go 1.26.5+ (go-sdl3 `v0.1.4` requires it)
+- [github.com/Zyko0/go-sdl3](https://github.com/Zyko0/go-sdl3) `v0.1.4` (pulled in
   automatically). Its `bin/*` packages bundle the SDL3, SDL3_image and SDL3_mixer
   shared libraries, so there is no separate system dependency to install.
 
