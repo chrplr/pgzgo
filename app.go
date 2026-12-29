@@ -34,6 +34,7 @@
 package pgzgo
 
 import (
+	"fmt"
 	"io/fs"
 
 	"github.com/Zyko0/go-sdl3/bin/binimg"
@@ -61,6 +62,31 @@ type Config struct {
 	// Escape never quits (see quitInputsCanQuit in platform_js.go).
 	QuitOnEscape *bool
 
+	// QuitOnStart ends the loop when the gamepad's Start button is pressed
+	// (default true). Set to false for games that use Start in-game, e.g. to
+	// pause; read it with Gamepad.StartPressed. Ignored in the browser, where
+	// Start never quits.
+	QuitOnStart *bool
+
+	// Fullscreen opens the window fullscreen. Combine it with the renderer's
+	// SetLogicalPresentation when the display is not Width x Height. Ignored in
+	// the browser.
+	Fullscreen bool
+
+	// OpenGLES opens the window for OpenGL ES 2 and draws with SDL's "opengles2"
+	// renderer. SDL otherwise requests desktop OpenGL when it opens the window,
+	// which fails on devices whose driver only has OpenGL ES (typically
+	// handhelds, with "Could not create EGL window surface"). Ignored in the
+	// browser.
+	OpenGLES bool
+
+	// GamepadMapping, when set, is an SDL mapping string ("guid,name,a:b0,...")
+	// applied to every joystick present at startup, whatever its GUID. It is
+	// meant for devices with known built-in controls, such as handhelds, that
+	// are missing from SDL's mapping database. Leave it empty elsewhere: it
+	// overrides correct mappings too.
+	GamepadMapping string
+
 	// NearestScaling loads textures with nearest-neighbour scaling instead of
 	// the default linear filtering — the crisp look of pixel-art games that
 	// scale their sprites up (the equivalent of pygame.transform.scale).
@@ -78,12 +104,13 @@ type App struct {
 	Frame int
 	Dt    float64
 
-	window    *sdl.Window
-	renderer  *sdl.Renderer
-	fps       int
-	quitOnEsc bool
-	quit      bool
-	loaders   []interface{ Unload() }
+	window      *sdl.Window
+	renderer    *sdl.Renderer
+	fps         int
+	quitOnEsc   bool
+	quitOnStart bool
+	quit        bool
+	loaders     []interface{ Unload() }
 }
 
 // New initialises SDL and its helper libraries, opens the window, and builds the
@@ -91,8 +118,9 @@ type App struct {
 // to tear everything down.
 func New(cfg Config) (*App, error) {
 	a := &App{
-		fps:       cfg.FPS,
-		quitOnEsc: quitInputsCanQuit() && (cfg.QuitOnEscape == nil || *cfg.QuitOnEscape),
+		fps:         cfg.FPS,
+		quitOnEsc:   quitInputsCanQuit() && (cfg.QuitOnEscape == nil || *cfg.QuitOnEscape),
+		quitOnStart: quitInputsCanQuit() && (cfg.QuitOnStart == nil || *cfg.QuitOnStart),
 	}
 	if a.fps <= 0 {
 		a.fps = 60
@@ -108,21 +136,55 @@ func New(cfg Config) (*App, error) {
 		return nil, err
 	}
 
-	window, renderer, err := sdl.CreateWindowAndRenderer(
-		cfg.Title, cfg.Width, cfg.Height, 0)
-	if err != nil {
+	if err := a.openWindow(cfg); err != nil {
+		err = fmt.Errorf("video driver %s: %w", sdl.GetCurrentVideoDriver(), err)
 		a.Close()
 		return nil, err
 	}
-	a.window = window
-	a.renderer = renderer
 
-	a.Screen = newScreen(renderer, cfg.Images, cfg.NearestScaling)
+	a.Screen = newScreen(a.renderer, cfg.Images, cfg.NearestScaling)
 	a.Audio = newAudio(cfg.Audio)
 	a.Keyboard = &Keyboard{}
-	a.Gamepad = newGamepad()
+	a.Gamepad = newGamepad(cfg.GamepadMapping)
 
 	return a, nil
+}
+
+// openWindow creates the window and its renderer.
+func (a *App) openWindow(cfg Config) (err error) {
+	var flags sdl.WindowFlags
+	if cfg.Fullscreen && displayOptionsSupported() {
+		flags |= sdl.WINDOW_FULLSCREEN
+	}
+	if !cfg.OpenGLES || !displayOptionsSupported() {
+		a.window, a.renderer, err = sdl.CreateWindowAndRenderer(
+			cfg.Title, cfg.Width, cfg.Height, flags)
+		return err
+	}
+
+	// The attributes must be set before the window exists: with KMSDRM, SDL
+	// creates the EGL surface together with the window.
+	for _, at := range []struct {
+		attr  sdl.GLAttr
+		value int32
+	}{
+		{sdl.GL_CONTEXT_PROFILE_MASK, int32(sdl.GL_CONTEXT_PROFILE_ES)},
+		{sdl.GL_CONTEXT_MAJOR_VERSION, 2},
+		{sdl.GL_CONTEXT_MINOR_VERSION, 0},
+	} {
+		if err := sdl.GL_SetAttribute(at.attr, at.value); err != nil {
+			return fmt.Errorf("requesting OpenGL ES 2: %w", err)
+		}
+	}
+	a.window, err = sdl.CreateWindow(cfg.Title, cfg.Width, cfg.Height, flags|sdl.WINDOW_OPENGL)
+	if err != nil {
+		return fmt.Errorf("creating the window: %w", err)
+	}
+	a.renderer, err = a.window.CreateRenderer("opengles2")
+	if err != nil {
+		return fmt.Errorf("creating the opengles2 renderer: %w", err)
+	}
+	return nil
 }
 
 // Renderer exposes the underlying SDL renderer for advanced drawing.
@@ -132,7 +194,7 @@ func (a *App) Renderer() *sdl.Renderer { return a.renderer }
 func (a *App) Quit() { a.quit = true }
 
 // Loop runs the game loop until a quit is requested (window close, Escape when
-// enabled, the gamepad Start button, or App.Quit).
+// enabled, the gamepad Start button when enabled, or App.Quit).
 //
 // The game logic advances at a fixed step, decoupled from how often this callback
 // fires. On native, frameSleep paces the callback to the step, so it runs exactly
@@ -190,7 +252,7 @@ func (a *App) Loop(update, draw func(*App)) {
 
 		a.Keyboard.refresh()
 		a.Gamepad.refresh()
-		if (quitInputsCanQuit() && a.Gamepad.StartPressed()) || a.quit {
+		if (a.quitOnStart && a.Gamepad.StartPressed()) || a.quit {
 			return sdl.EndLoop
 		}
 

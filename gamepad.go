@@ -12,7 +12,8 @@ import "github.com/Zyko0/go-sdl3/sdl"
 // snapshotted each frame so both "held" and "just pressed" (edge) queries work.
 //
 // The harness reads the South/East face buttons (Xbox A/B), the d-pad, the left
-// analogue stick, and Start (which App.Loop treats as quit, except in the browser).
+// analogue stick, Select, and Start (which App.Loop treats as quit by default,
+// except in the browser).
 type Gamepad struct {
 	pad  *sdl.Gamepad
 	id   sdl.JoystickID
@@ -24,14 +25,14 @@ var trackedButtons = []sdl.GamepadButton{
 	sdl.GAMEPAD_BUTTON_SOUTH, sdl.GAMEPAD_BUTTON_EAST,
 	sdl.GAMEPAD_BUTTON_DPAD_LEFT, sdl.GAMEPAD_BUTTON_DPAD_RIGHT,
 	sdl.GAMEPAD_BUTTON_DPAD_UP, sdl.GAMEPAD_BUTTON_DPAD_DOWN,
-	sdl.GAMEPAD_BUTTON_START,
+	sdl.GAMEPAD_BUTTON_START, sdl.GAMEPAD_BUTTON_BACK,
 }
 
 // newGamepad opens the gamepad subsystem and the first available controller.
 // It is best-effort: with no controller (or on a headless machine) it leaves
 // the pad nil and every query returns a neutral value, so games fall back to
-// the keyboard.
-func newGamepad() *Gamepad {
+// the keyboard. A non-empty mapping is applied to the joysticks already present.
+func newGamepad(mapping string) *Gamepad {
 	g := &Gamepad{
 		cur:  map[sdl.GamepadButton]bool{},
 		prev: map[sdl.GamepadButton]bool{},
@@ -43,6 +44,14 @@ func newGamepad() *Gamepad {
 	}
 	if err := sdl.InitSubSystem(sdl.INIT_GAMEPAD); err != nil {
 		return g
+	}
+	if mapping != "" {
+		if sticks, err := sdl.GetJoysticks(); err == nil {
+			for _, id := range sticks {
+				// Best-effort: on failure the joystick keeps SDL's own mapping.
+				_ = id.SetGamepadMapping(mapping)
+			}
+		}
 	}
 	ids, err := sdl.GetGamepads()
 	if err != nil {
@@ -127,8 +136,14 @@ func (g *Gamepad) Button0Pressed() bool { return g.pressed(sdl.GAMEPAD_BUTTON_SO
 func (g *Gamepad) Button1Pressed() bool { return g.pressed(sdl.GAMEPAD_BUTTON_EAST) }
 
 // StartPressed reports the rising edge of the Start button (App.Loop quits on
-// it, except in the browser).
+// it unless Config.QuitOnStart is false, and never in the browser).
 func (g *Gamepad) StartPressed() bool { return g.pressed(sdl.GAMEPAD_BUTTON_START) }
+
+// Start reports whether the Start button is held.
+func (g *Gamepad) Start() bool { return g.held(sdl.GAMEPAD_BUTTON_START) }
+
+// Select reports whether the Select button (Xbox Back/View) is held.
+func (g *Gamepad) Select() bool { return g.held(sdl.GAMEPAD_BUTTON_BACK) }
 
 // Left analogue stick axes, each normalised to roughly [-1, 1].
 func (g *Gamepad) AxisX() float64 { return g.axis(sdl.GAMEPAD_AXIS_LEFTX) }

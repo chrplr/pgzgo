@@ -11,7 +11,7 @@ native path must stay behaviourally unchanged; browser differences live behind
 build tags in paired files:
 
 - `platform_notjs.go` / `platform_js.go` — `audioSupported()`, `gamepadSupported()`,
-  `quitInputsCanQuit()`, `frameSleep()`. On js: gamepad **on** (since v0.6.2), Escape
+  `quitInputsCanQuit()`, `displayOptionsSupported()`, `frameSleep()`. On js: gamepad **on** (since v0.6.2), Escape
   and Start don't quit, `frameSleep` is a no-op (rAF paces the loop;
   `SDL_Delay` would freeze the single browser thread), audio **on** (since v0.3.0).
 - `screen_notjs.go` / `screen_js.go` — `decodeTexture()`. Native decodes via
@@ -57,5 +57,8 @@ silent until then.
   and left a dead canvas); native is unchanged.
 - `v0.6.2` — gamepads in the browser (SDL's Emscripten joystick driver, HTML5
   Gamepad API); Start no longer quits there either.
+- `v0.7.0` — optional `Config.QuitOnStart`, `Config.Fullscreen`,
+  `Config.OpenGLES` and `Config.GamepadMapping`, plus `Gamepad.Start`/`Select`, for the R36S handheld
+  port of Avenger. Defaults keep the previous behaviour.
 
 See [[TODO.md]] for the outstanding fork-upstreaming item.

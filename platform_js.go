@@ -22,9 +22,14 @@ func gamepadSupported() bool { return true }
 // quitInputsCanQuit is false in the browser, for Escape and the gamepad Start
 // button: ending the loop there exits the Go program and leaves a dead canvas,
 // and a web page has nothing to quit to (the player closes the tab). So on js
-// neither quits, whatever Config.QuitOnEscape says, and games still see both as
+// neither quits, whatever Config.QuitOnEscape and
+// Config.QuitOnStart say, and games still see both as
 // ordinary inputs.
 func quitInputsCanQuit() bool { return false }
+
+// displayOptionsSupported is false in the browser: the page lays out the canvas,
+// browsers only grant fullscreen from a user gesture, and WebGL is the only API.
+func displayOptionsSupported() bool { return false }
 
 // frameSleep is a no-op in the browser. Emscripten drives the loop with
 // requestAnimationFrame (see sdl.RunLoop), which already paces frames to the

@@ -137,7 +137,7 @@ a.Loop(update, draw)
 
 Each iteration `Loop` polls events, refreshes the keyboard and gamepad snapshots,
 clears the screen, then calls `update(app)` and `draw(app)`. It quits on the window
-close button, the gamepad **Start** button, `App.Quit()`, and (by default) the
+close button, the gamepad **Start** button (unless `QuitOnStart` is false), `App.Quit()`, and (by default) the
 **Escape** key. In the browser neither Escape nor Start quits: ending the loop there
 would leave a dead canvas, and the player closes the tab instead.
 
@@ -159,6 +159,10 @@ timestep keeps them at the right speed on any refresh rate.
 | `Images`         | `fs.FS` with an `images/` dir of PNGs. May be nil.                  |
 | `Audio`          | `fs.FS` with `sounds/` and optional `music/`. May be nil (see below).|
 | `QuitOnEscape`   | `*bool`; Escape quits the loop unless set to `false` (games that use Escape in-game). Ignored in the browser, where Escape never quits. |
+| `QuitOnStart`    | `*bool`; the gamepad Start button quits the loop unless set to `false` (games that use Start in-game, e.g. to pause). Ignored in the browser, where Start never quits. |
+| `Fullscreen`     | Open the window fullscreen. Ignored in the browser.                |
+| `OpenGLES`       | Open the window for OpenGL ES 2 and use SDL's `opengles2` renderer, for devices without desktop OpenGL (handhelds). Ignored in the browser. |
+| `GamepadMapping` | SDL mapping string applied to every joystick present at startup, for devices with known built-in controls (handhelds). Leave empty otherwise. |
 | `NearestScaling` | Load textures with nearest-neighbour scaling (crisp pixel art).     |
 
 ## The App and its sub-systems
@@ -173,7 +177,7 @@ timestep keeps them at the right speed on any refresh rate.
   variant `name0..name(count-1)`), `PlayMusic(name, volume)`, `StopMusic`.
 - **`app.Keyboard`** — `Held(scancode)` and `Pressed(scancode)` (rising edge).
 - **`app.Gamepad`** — `Left/Right/Up/Down`, `Button0/Button1` (+ `…Pressed`),
-  `AxisX/AxisY`, `StartPressed`, `Connected`. Best-effort: with no controller every
+  `AxisX/AxisY`, `Start/StartPressed`, `Select`, `Connected`. Best-effort: with no controller every
   query returns a neutral value, so games fall back to the keyboard. Hot-plug is
   handled automatically.
 - **`app.Dt`** (seconds since last frame, clamped) and **`app.Frame`** (counter).
