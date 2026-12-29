@@ -17,6 +17,51 @@ import "github.com/Zyko0/go-sdl3/sdl"
 type Keyboard struct {
 	keys []bool
 	prev []bool
+
+	// Used by the event-driven browser build only: keys that went down since the
+	// last beginEvents, and those among them that are already up again.
+	fresh, released []bool
+}
+
+// beginEvents starts a frame of the event-driven keyboard: the releases held back
+// by applyEvent happen, then the state becomes the previous one. In this order, a
+// second tap in the very next frame still counts as a new press.
+func (k *Keyboard) beginEvents() {
+	if k.keys == nil {
+		k.keys = make([]bool, sdl.SCANCODE_COUNT)
+		k.prev = make([]bool, sdl.SCANCODE_COUNT)
+		k.fresh = make([]bool, sdl.SCANCODE_COUNT)
+		k.released = make([]bool, sdl.SCANCODE_COUNT)
+	}
+	for sc := range k.keys {
+		if k.released[sc] {
+			k.keys[sc] = false
+		}
+	}
+	copy(k.prev, k.keys)
+	clear(k.fresh)
+	clear(k.released)
+}
+
+// applyEvent records a key going down or up. A key that goes down and up within
+// one frame, as in a quick tap on a slow device, stays down until the next frame;
+// otherwise the game would never see it.
+func (k *Keyboard) applyEvent(sc sdl.Scancode, down bool) {
+	if k.keys == nil || int(sc) >= len(k.keys) {
+		return
+	}
+	switch {
+	case down:
+		if !k.keys[sc] {
+			k.fresh[sc] = true
+		}
+		k.keys[sc] = true
+		k.released[sc] = false
+	case k.fresh[sc]:
+		k.released[sc] = true
+	default:
+		k.keys[sc] = false
+	}
 }
 
 // Held reports whether the key with the given scancode is currently down.

@@ -164,6 +164,7 @@ timestep keeps them at the right speed on any refresh rate.
 | `OpenGLES`       | Open the window for OpenGL ES 2 and use SDL's `opengles2` renderer, for devices without desktop OpenGL (handhelds). Ignored in the browser. |
 | `GamepadMapping` | SDL mapping string applied to every joystick present at startup, for devices with known built-in controls (handhelds). Leave empty otherwise. |
 | `NearestScaling` | Load textures with nearest-neighbour scaling (crisp pixel art).     |
+| `Touch`          | `*TouchControls`; on-screen controls for phones and tablets in the browser (see [Phones and tablets](#phones-and-tablets)). Nil means none. |
 
 ## The App and its sub-systems
 
@@ -244,6 +245,28 @@ reveals a controller to the page once one of its buttons has been pressed.
 Because the browser paces the loop with `requestAnimationFrame` at the monitor's
 refresh rate, the fixed-timestep loop (see [Lifecycle](#lifecycle-new--loop--close), `v0.4.0`) is
 what keeps games running at the intended speed on high-refresh (120/144 Hz) displays.
+
+### Phones and tablets
+
+A phone has no keys, and a game window is wider than its screen. Set `Config.Touch`
+to handle both:
+
+```go
+Touch: &pgzgo.TouchControls{
+	Left: sdl.SCANCODE_LEFT, Right: sdl.SCANCODE_RIGHT,
+	Up: sdl.SCANCODE_UP, Down: sdl.SCANCODE_DOWN,
+	Buttons: []pgzgo.TouchButton{{Label: "Fire", Key: sdl.SCANCODE_SPACE}},
+},
+```
+
+When the browser's main pointer is a finger, the game is scaled to the screen, with a
+direction pad for the left thumb and the buttons for the right one: below the game in
+portrait, on each side of it in landscape. The controls press the keys you name, so
+the game reads them through `app.Keyboard` as usual. Directions left out are ignored;
+arrows, Space, Enter, letters, left Shift and left Ctrl can be used. On a computer
+nothing changes; add `?touch=on` to the page URL to see the controls there.
+
+The controls replace the page's `#hint` element, if it has one.
 
 The eight *Code the Classics* ports run this way — playable in-browser with sound; see
 their repositories for the GitHub Pages setup.

@@ -19,7 +19,13 @@ build tags in paired files:
   js bindings are stubbed).
 - `keyboard_notjs.go` / `keyboard_js.go` — native polls `GetKeyboardState` each
   frame; js is event-driven (`beginFrame`/`handleEvent`), since there is no
-  `GetKeyboardState` binding on js. `app.go`'s loop calls all three hooks.
+  `GetKeyboardState` binding on js. `app.go`'s loop calls all three hooks. The js
+  state logic (`beginEvents`/`applyEvent`) is in `keyboard.go` so it can be tested natively.
+- `touch_notjs.go` / `touch_js.go` + `touch_js.js` (embedded) — `Config.Touch`. The
+  page script draws the controls in HTML and sends synthetic `KeyboardEvent`s to the
+  canvas; it never calls into Go. The canvas is scaled with a CSS transform, set only
+  **after** SDL creates the window, because SDL takes the canvas's measured size
+  (transform and `max-width` included) as the window size.
 
 Always verify both: `go build ./... && go vet ./... && GOOS=js GOARCH=wasm go build ./...`
 
@@ -60,5 +66,7 @@ silent until then.
 - `v0.7.0` — optional `Config.QuitOnStart`, `Config.Fullscreen`,
   `Config.OpenGLES` and `Config.GamepadMapping`, plus `Gamepad.Start`/`Select`, for the R36S handheld
   port of Avenger. Defaults keep the previous behaviour.
+- `v0.8.0` — optional `Config.Touch`: on-screen controls on phones and tablets. In the
+  browser, a key tapped within a single frame is no longer lost.
 
 See [[TODO.md]] for the outstanding fork-upstreaming item.

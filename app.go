@@ -91,6 +91,11 @@ type Config struct {
 	// the default linear filtering — the crisp look of pixel-art games that
 	// scale their sprites up (the equivalent of pygame.transform.scale).
 	NearestScaling bool
+
+	// Touch, when set, shows on-screen controls when the game runs in the browser
+	// of a phone or tablet, and fits the game to the screen. It has no effect on
+	// a computer or in native builds.
+	Touch *TouchControls
 }
 
 // App owns the SDL window, renderer and the sub-systems a game draws through.
@@ -117,6 +122,9 @@ type App struct {
 // Screen, Audio, Keyboard and Gamepad sub-systems. Call Close (usually deferred)
 // to tear everything down.
 func New(cfg Config) (*App, error) {
+	if err := cfg.Touch.validate(); err != nil {
+		return nil, err
+	}
 	a := &App{
 		fps:         cfg.FPS,
 		quitOnEsc:   quitInputsCanQuit() && (cfg.QuitOnEscape == nil || *cfg.QuitOnEscape),
@@ -136,11 +144,14 @@ func New(cfg Config) (*App, error) {
 		return nil, err
 	}
 
+	prepareTouch(cfg)
 	if err := a.openWindow(cfg); err != nil {
 		err = fmt.Errorf("video driver %s: %w", sdl.GetCurrentVideoDriver(), err)
 		a.Close()
 		return nil, err
 	}
+
+	placeTouch(cfg)
 
 	a.Screen = newScreen(a.renderer, cfg.Images, cfg.NearestScaling)
 	a.Audio = newAudio(cfg.Audio)
