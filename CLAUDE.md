@@ -68,5 +68,7 @@ silent until then.
   port of Avenger. Defaults keep the previous behaviour.
 - `v0.8.0` — optional `Config.Touch`: on-screen controls on phones and tablets. In the
   browser, a key tapped within a single frame is no longer lost.
+- `v0.8.1` — when a frame runs several updates (displays slower than the logic rate),
+  `Pressed` is true for the first one only; one tap used to advance two screens.
 
 See [[TODO.md]] for the outstanding fork-upstreaming item.

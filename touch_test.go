@@ -70,3 +70,23 @@ func TestKeyboardEvents(t *testing.T) {
 		}
 	}
 }
+
+// TestSettle checks that a press is new for the first update of a frame only.
+func TestSettle(t *testing.T) {
+	const sc, b = sdl.SCANCODE_SPACE, sdl.GAMEPAD_BUTTON_SOUTH
+	k := &Keyboard{}
+	k.beginEvents()
+	k.applyEvent(sc, true)
+	g := &Gamepad{cur: map[sdl.GamepadButton]bool{b: true}, prev: map[sdl.GamepadButton]bool{}}
+	if !k.Pressed(sc) || !g.Button0Pressed() {
+		t.Error("first update: press not seen")
+	}
+	k.settle()
+	g.settle()
+	if k.Pressed(sc) || g.Button0Pressed() {
+		t.Error("second update: press seen again")
+	}
+	if !k.Held(sc) || !g.Button0() {
+		t.Error("second update: no longer held")
+	}
+}

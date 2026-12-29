@@ -269,6 +269,11 @@ func (a *App) Loop(update, draw func(*App)) {
 
 		a.Dt = step / 1000.0
 		for i := 0; accumulator >= step && i < maxCatchUp; i++ {
+			if i > 0 {
+				// A catch-up update sees the same input: a key press is new only once.
+				a.Keyboard.settle()
+				a.Gamepad.settle()
+			}
 			accumulator -= step
 			a.Frame++
 			if update != nil {

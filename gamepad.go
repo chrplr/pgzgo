@@ -4,7 +4,11 @@
 
 package pgzgo
 
-import "github.com/Zyko0/go-sdl3/sdl"
+import (
+	"maps"
+
+	"github.com/Zyko0/go-sdl3/sdl"
+)
 
 // Gamepad wraps a single active controller. SDL3's "gamepad" API applies a
 // controller-mapping database, so buttons and axes are named rather than raw
@@ -107,6 +111,9 @@ func (g *Gamepad) refresh() {
 		g.cur[b] = g.live(b)
 	}
 }
+
+// settle ends the rising edges of the current frame (see Keyboard.settle).
+func (g *Gamepad) settle() { maps.Copy(g.prev, g.cur) }
 
 func (g *Gamepad) held(b sdl.GamepadButton) bool    { return g.cur[b] }
 func (g *Gamepad) pressed(b sdl.GamepadButton) bool { return g.cur[b] && !g.prev[b] }

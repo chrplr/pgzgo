@@ -69,6 +69,10 @@ func (k *Keyboard) Held(sc sdl.Scancode) bool {
 	return k.keys != nil && int(sc) < len(k.keys) && k.keys[sc]
 }
 
+// settle ends the rising edges of the current frame. App.Loop calls it between
+// two updates of one frame, so that a single press is not seen by both.
+func (k *Keyboard) settle() { copy(k.prev, k.keys) }
+
 // Pressed reports the rising edge of a key: down this frame, up last frame.
 func (k *Keyboard) Pressed(sc sdl.Scancode) bool {
 	return k.Held(sc) && (k.prev == nil || int(sc) >= len(k.prev) || !k.prev[sc])
